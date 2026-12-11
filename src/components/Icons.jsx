@@ -56,3 +56,37 @@ export function ChatIcon({ className = 'h-5 w-5' }) {
     </svg>
   )
 }
+
+export function ChevronLeft({ className = 'h-5 w-5' }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="m15 6-6 6 6 6" />
+    </svg>
+  )
+}
+
+export function ChevronRight({ className = 'h-5 w-5' }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  )
+}
+
+export function ZoomIcon({ className = 'h-5 w-5', out = false }) {
+  return (
+    <svg {...base} className={className}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5M8 11h6" />
+      {!out && <path d="M11 8v6" />}
+    </svg>
+  )
+}
+
+export function ExpandIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg {...base} className={className}>
+      <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+    </svg>
+  )
+}

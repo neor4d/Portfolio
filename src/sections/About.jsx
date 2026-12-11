@@ -14,7 +14,7 @@ function About() {
               <img
                 src={Photo}
                 alt={`Fotografía de ${profile.name}`}
-                className="aspect-[4/5] w-full object-cover grayscale transition duration-700 hover:grayscale-0"
+                className="aspect-[4/5] w-full object-cover"
                 loading="lazy"
                 width="640"
                 height="800"

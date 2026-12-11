@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import SectionHeading from '../components/SectionHeading'
-import { ArrowUpRight } from '../components/Icons'
+import Lightbox from '../components/Lightbox'
+import { ArrowUpRight, ExpandIcon } from '../components/Icons'
 import { projects } from '../data/content'
 
 // Los proyectos que empiezan desde este año se muestran destacados; el resto, como "anteriores".
@@ -28,9 +29,33 @@ function Diagram({ steps }) {
   )
 }
 
+const projectImages = (project) => (project.image ? [project.image, ...(project.gallery ?? [])] : [])
+
+// Imagen clicable que abre el visor. `className` va a la <img>.
+function ZoomableImage({ src, alt, onOpen, className = '', frameClass = '' }) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`group relative block w-full overflow-hidden text-left ${frameClass}`}
+      aria-label={`Ampliar: ${alt}`}
+    >
+      <img src={src} alt={alt} className={`aspect-[16/10] w-full object-cover object-top ${className}`} loading="lazy" />
+      <span className="absolute inset-0 bg-ink-950/0 transition-colors duration-300 group-hover:bg-ink-950/30" aria-hidden />
+      <span
+        className="absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-ink-950/80 px-3 py-1.5 text-xs text-zinc-100 opacity-0 backdrop-blur transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+        aria-hidden
+      >
+        <ExpandIcon /> Ampliar
+      </span>
+    </button>
+  )
+}
+
 function Media({ project }) {
-  const images = project.image ? [project.image, ...(project.gallery ?? [])] : []
+  const images = projectImages(project)
   const [current, setCurrent] = useState(0)
+  const [viewing, setViewing] = useState(null)
 
   if (images.length === 0) {
     return (
@@ -42,14 +67,13 @@ function Media({ project }) {
 
   return (
     <div>
-      <div className="group overflow-hidden rounded-2xl border border-zinc-800 bg-ink-900">
-        <img
-          src={images[current]}
-          alt={`Captura de ${project.title}`}
-          className="aspect-[16/10] w-full object-cover object-top transition duration-700 group-hover:scale-[1.02]"
-          loading="lazy"
-        />
-      </div>
+      <ZoomableImage
+        src={images[current]}
+        alt={`Captura de ${project.title}`}
+        onOpen={() => setViewing(current)}
+        frameClass="rounded-2xl border border-zinc-800 bg-ink-900"
+        className="transition duration-700 group-hover:scale-[1.02]"
+      />
       {images.length > 1 && (
         <div className="mt-3 flex gap-3">
           {images.map((img, i) => (
@@ -68,6 +92,16 @@ function Media({ project }) {
           ))}
         </div>
       )}
+      <Lightbox
+        images={images}
+        index={viewing}
+        title={project.title}
+        onClose={() => setViewing(null)}
+        onChange={(i) => {
+          setViewing(i)
+          setCurrent(i)
+        }}
+      />
     </div>
   )
 }
@@ -94,6 +128,12 @@ function Meta({ project, index }) {
       <span>{project.category}</span>
       <span className="text-zinc-700">/</span>
       <span>{project.period}</span>
+      {project.status && (
+        <span className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 normal-case tracking-normal text-accent">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent motion-reduce:animate-none" />
+          {project.status}
+        </span>
+      )}
     </div>
   )
 }
@@ -136,16 +176,19 @@ function FeaturedProject({ project, index }) {
 }
 
 function PreviousProject({ project }) {
+  const images = projectImages(project)
+  const [viewing, setViewing] = useState(null)
+
   return (
     <article className="reveal flex flex-col overflow-hidden rounded-2xl border border-zinc-800 bg-ink-950">
-      <div className="overflow-hidden border-b border-zinc-800">
-        <img
-          src={project.image}
-          alt={`Captura de ${project.title}`}
-          className="aspect-[16/10] w-full object-cover object-top grayscale transition duration-500 hover:grayscale-0"
-          loading="lazy"
-        />
-      </div>
+      <ZoomableImage
+        src={project.image}
+        alt={`Captura de ${project.title}`}
+        onOpen={() => setViewing(0)}
+        frameClass="border-b border-zinc-800"
+        className="grayscale transition duration-500 group-hover:grayscale-0"
+      />
+      <Lightbox images={images} index={viewing} title={project.title} onClose={() => setViewing(null)} onChange={setViewing} />
       <div className="flex flex-1 flex-col p-6">
         <Meta project={project} />
         <h3 className="mt-3 text-xl font-medium text-zinc-50">{project.title}</h3>

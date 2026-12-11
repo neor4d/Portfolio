@@ -1,3 +1,6 @@
+import FlowiPanel from '../assets/projects/flowi-panel.webp'
+import FlowiGanancias from '../assets/projects/flowi-ganancias.webp'
+import FlowiMetricas from '../assets/projects/flowi-metricas.webp'
 import DumaxLitePanel from '../assets/projects/dumax-lite-panel.webp'
 import DumaxLiteMenu from '../assets/projects/dumax-lite-menu.webp'
 import DumaxWeb from '../assets/projects/dumax-web.webp'
@@ -91,6 +94,20 @@ export const services = [
 // Ordenados del más reciente al más antiguo.
 // `image` es opcional: sin imagen se muestra `diagram` (una lista de pasos del sistema).
 export const projects = [
+  {
+    title: 'Flowi',
+    client: 'Proyecto personal',
+    category: 'SaaS para negocios',
+    period: '2026',
+    status: 'En desarrollo',
+    image: FlowiPanel,
+    gallery: [FlowiGanancias, FlowiMetricas],
+    description:
+      'Plataforma para pequeños negocios: cada tienda tiene su catálogo público con enlace propio y un panel para gestionar pedidos, pagos, fiados, agenda de citas, inventario y ganancias, con notificaciones push, por correo y WhatsApp.',
+    tech: ['React 19', 'Vite', 'Tailwind v4', 'PocketBase', 'Node.js', 'Web Push', 'i18next'],
+    url: null,
+    urlNote: 'Próximamente',
+  },
   {
     title: 'DUMAX Lite',
     client: 'DUMAX Smart Tracking',
