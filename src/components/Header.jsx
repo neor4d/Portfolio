@@ -1,85 +1,97 @@
-import { useEffect, useState } from 'react';
-import Logo from '../assets/logo/Logo_neor.png';
+import { useEffect, useState } from 'react'
+import Icon from '../assets/logo/Ico_Neor.png'
+import { navLinks, profile } from '../data/content'
+import { useActiveSection } from '../hooks/useReveal'
+import { CloseIcon, MenuIcon } from './Icons'
 
 function Header() {
+  const active = useActiveSection(navLinks.map((link) => link.id))
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
 
-    const [activeSection, setActiveSection] = useState('inicio');
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
-    useEffect(() => {
-      const sections = document.querySelectorAll('section');
-      const observerOptions = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.5 // Cuando el 50% de la sección es visible
-      };
-  
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
-          }
-        });
-      }, observerOptions);
-  
-      sections.forEach(section => observer.observe(section));
-  
-      return () => {
-        sections.forEach(section => observer.unobserve(section));
-      };
-    }, []);
-  
-    // Función para verificar si una sección está activa
-    const isActive = (sectionId) => activeSection === sectionId;
+  // Cierra el menú móvil con Escape o al pasar a escritorio.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => e.key === 'Escape' && setOpen(false)
+    const onResize = () => window.innerWidth >= 768 && setOpen(false)
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [open])
 
-    return (
-        <>
-        <header>
-            <nav className="fixed w-full bg-white border-gray-200 z-50 px-4 lg:px-6 py-2.5 shadow-[0_3px_10px_rgb(0,0,0,0.2)]">
-                <div className="flex flex-wrap justify-between items-center mx-auto max-w-screen-xl">
+  const linkClass = (id) =>
+    `relative text-sm transition-colors duration-200 ${
+      active === id ? 'text-zinc-50' : 'text-zinc-400 hover:text-zinc-100'
+    }`
 
-                    <a href="#inicio" className="flex items-center">
-                        <img src={Logo} className="mr-3 !h-[3rem] sm:h-9" alt="Portfolio Logo" />
-                    </a>
+  return (
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
+        scrolled || open ? 'border-zinc-800/80 bg-ink-950/80 backdrop-blur-lg' : 'border-transparent'
+      }`}
+    >
+      <nav className="container-page flex h-16 items-center justify-between" aria-label="Principal">
+        <a href="#inicio" className="flex items-center gap-3" onClick={() => setOpen(false)}>
+          <img src={Icon} alt="" className="h-8 w-8 invert" width="32" height="32" />
+          <span className="font-medium tracking-tight text-zinc-50">{profile.alias}</span>
+        </a>
 
-                    <div className="flex items-center">
-                        <button data-collapse-toggle="collapse_menu" type="button" className="inline-flex items-center p-2 ml-1 text-sm text-gray-500 rounded-lg lg:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200" aria-controls="mobile-menu-2" aria-expanded="false">
-                            <span className="sr-only">Open main menu</span>
-                            <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path></svg>
-                            <svg className="hidden w-6 h-6" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                        </button>
-                    </div>
+        <ul className="hidden items-center gap-8 md:flex">
+          {navLinks.map((link) => (
+            <li key={link.id}>
+              <a href={`#${link.id}`} className={linkClass(link.id)} aria-current={active === link.id ? 'page' : undefined}>
+                {link.label}
+                {active === link.id && <span className="absolute -bottom-1.5 left-0 h-px w-full bg-accent" />}
+              </a>
+            </li>
+          ))}
+        </ul>
 
-                    <div className="hidden justify-between items-center w-full lg:flex lg:w-auto lg:order-1" id="collapse_menu">
-                        <ul className="flex flex-col items-center mt-4 font-semibold text-sm lg:flex-row lg:items-end lg:space-x-8 lg:mt-0">
+        <div className="flex items-center gap-2">
+          <a href={profile.contactUrl} target="_blank" rel="noreferrer" className="btn-primary hidden !px-5 !py-2 md:inline-flex">
+            Contáctame
+          </a>
+          <button
+            type="button"
+            className="rounded-full p-2 text-zinc-300 hover:bg-zinc-900 md:hidden"
+            aria-expanded={open}
+            aria-controls="menu-movil"
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className="sr-only">{open ? 'Cerrar menú' : 'Abrir menú'}</span>
+            {open ? <CloseIcon /> : <MenuIcon />}
+          </button>
+        </div>
+      </nav>
 
-                            <li>
-                                <a href="#inicio" class={`block py-2 rounded ${isActive('inicio') ? 'text-orange-500' : 'text-gray-500 hover:text-gray-700 ease-in duration-200'}`} aria-current="page">Inicio</a>
-                            </li>
-                            <li>
-                                <a href="#acerca" class={`block py-2 rounded ${isActive('acerca') ? 'text-orange-500' : 'text-gray-500 hover:text-gray-700 ease-in duration-200'}`}>Sobre mi</a>
-                            </li>
-                            <li>
-                                <a href="#servicios" class={`block py-2 rounded ${isActive('servicios') ? 'text-orange-500' : 'text-gray-500 hover:text-gray-700 ease-in duration-200'}`}>Servicios</a>
-                            </li>
-                            <li>
-                                <a href="#trabajos" class={`block py-2 rounded ${isActive('trabajos') ? 'text-orange-500' : 'text-gray-500 hover:text-gray-700 ease-in duration-200'}`}>Trabajos</a>
-                            </li>
-                            <li>
-                                <a href="https://wa.link/p9jrqj" class="block px-4 py-2 text-white bg-orange-500 rounded-full">Contáctame</a>
-                            </li>
-
-                        </ul>
-                    </div>
-
-                </div>
-
-            </nav>
-        </header>
-        <div className="h-16"></div>
-        </>
-    )
-
+      <div id="menu-movil" className={`border-t border-zinc-800/80 md:hidden ${open ? 'block' : 'hidden'}`}>
+        <ul className="container-page flex flex-col py-4">
+          {navLinks.map((link) => (
+            <li key={link.id}>
+              <a href={`#${link.id}`} className={`block py-3 ${linkClass(link.id)}`} onClick={() => setOpen(false)}>
+                {link.label}
+              </a>
+            </li>
+          ))}
+          <li className="pt-3">
+            <a href={profile.contactUrl} target="_blank" rel="noreferrer" className="btn-primary w-full">
+              Contáctame
+            </a>
+          </li>
+        </ul>
+      </div>
+    </header>
+  )
 }
 
-
-export default Header;
+export default Header

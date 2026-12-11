@@ -1,14 +1,30 @@
-# React + Vite
+# Portafolio · Anderson Delgado (Neor4D)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Sitio personal hecho con React, Vite y Tailwind CSS. Se publica en https://neor4d.github.io/Portfolio/
 
-Currently, two official plugins are available:
+## Desarrollo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+```bash
+npm install
+npm run dev      # servidor local en http://localhost:5173
+npm run build    # build de producción en /dist
+npm run deploy   # build + publicación en la rama gh-pages
+```
 
-## Expanding the ESLint configuration
+## Editar contenido
 
-If you are developing a production application, we recommend using TypeScript and enable type-aware lint rules. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Todo el texto, los enlaces, los proyectos y la experiencia están en `src/data/content.js`.
 
+- **Proyectos:** añade un objeto a `projects` y su captura en `src/assets/bg/`.
+- **Experiencia:** añade entradas a `experience`. La sección aparece sola cuando hay al menos una.
+- **CV:** copia el PDF a `public/cv.pdf` y pon `cvUrl` en `` `${import.meta.env.BASE_URL}cv.pdf` ``.
 
+## Estructura
+
+```
+src/
+  components/   Header, Footer, iconos y títulos de sección
+  sections/     Hero, About, Experience, Services, Projects
+  hooks/        Animación al hacer scroll y sección activa del menú
+  data/         Contenido del sitio
+```
